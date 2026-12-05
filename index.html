@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TiviOne</title>
-<meta name="theme-color" content="#0d1320">
+<title>Kabad TV</title>
+<meta name="theme-color" content="#0b1224">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -103,14 +103,9 @@ a.btn{display:block;text-align:center;text-decoration:none}
 #web{display:none;position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .isweb #web{display:block}.isweb video{display:none}
 #webo{display:none;left:10px;text-decoration:none;color:var(--tx)}.isweb #webo{display:block}
-#txBox{max-height:210px;overflow-y:auto;display:grid;gap:8px;padding-right:2px}
-.txi{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
-.txi-l{display:grid;gap:2px;min-width:0}.txi-l b{color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.txi-l span{color:var(--mu);font-size:12px}
-.txi-r{text-align:right;flex:none;display:grid;gap:3px}.txi-r b{color:var(--fo);font-size:15px}
-.txb{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
-.txb.ok{background:#12261d;color:#34d399;border:1px solid #2f6a4a}
-.txb.wait{background:#2a2211;color:var(--fo);border:1px solid #59461d}
-.txb.com{background:#162447;color:#7aa8ff;border:1px solid #2b4177}
+#hist{position:fixed;inset:0;background:rgba(5,8,14,.9);display:none;place-items:center;padding:16px;z-index:7;overflow:auto}#hist.open{display:grid}
+.tr{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln)}.tr i{display:block;font-style:normal;color:var(--mu);font-size:13px}
+.tr.ok i{color:#6fdc8c}.tr.wait i{color:var(--fo)}#hBody h3{margin:12px 0 2px}
 </style>
 </head>
 <body data-view="home">
@@ -155,7 +150,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
  <div id="err" role="alert"></div>
 </div></div>
 <div id="gate" role="dialog" aria-modal="true"><div class="card">
- <img class="glogo" src="icon-192.png" alt="TiviOne">
+ <img class="glogo" src="icon-192.png" alt="Kabad TV">
  <p class="hl">🎁 Parrainez vos proches et gagnez 7 % sur chaque abonnement !</p>
  <p>Chaînes incluses, vos propres playlists, et jusqu’à 5 appareils par code.</p>
  <h3>Paiement via Wave</h3><div id="plans"></div>
@@ -176,13 +171,13 @@ a.btn{display:block;text-align:center;text-decoration:none}
  <button class="btn" id="sCopy">Copier mon lien</button>
  <p>Filleuls : <b id="sFil">0</b> · Gains : <b id="sGain">0 F</b></p>
  <button class="btn wa" id="sRet">Demander un retrait (WhatsApp)</button>
- <h3>Historique des transactions</h3>
- <div id="txBox"></div>
  <button class="btn gh" id="sEng">Moteur de lecture : Auto</button>
  <button class="btn gh" id="sPx">Relais (proxy) : Auto</button>
+ <button class="btn gh" id="sHist">Historique des transactions</button>
  <button class="btn gh" id="sPl">Mes playlists</button>
  <div class="row2"><button class="btn gh" id="sClose">Fermer</button><button class="btn dn" id="sOut">Se déconnecter</button></div>
 </div></div>
+<div id="hist" role="dialog" aria-modal="true"><div class="card"><h2>Historique des transactions</h2><div id="hBody"></div><button class="btn gh" id="hClose">Fermer</button></div></div>
 <script>
 const $=s=>document.querySelector(s), v=$('#v');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -211,36 +206,13 @@ const CFG={
 };
 const DEFAULT_PL='https://iptv-org.github.io/iptv/index.language.m3u';
 const EXTRA=[
- {name:'Oha TV (Chaînes)',group:'TiviOne',logo:'',id:'',n:0,url:'https://oha.to/#/channels',web:true},
- {name:'NCI (direct)',group:'TiviOne',logo:'https://nci.ci/assets/images/logo_nci.png',id:'',n:0,url:'https://nci.cdn.easybroadcast.fr/NCI_ABR/ncipix/playlist.m3u8',alt:['https://nci.cdn.easybroadcast.fr/NCI_HEVC/index.m3u8']},
- {name:'RMTV (ES)',group:'TiviOne',logo:'',id:'',n:0,url:'https://rmtv.akamaized.net/hls/live/2043153/rmtv-es-web/master.m3u8'},
- {name:'RMTV (EN)',group:'TiviOne',logo:'',id:'',n:0,url:'https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/bitrate_3.m3u8'}];
+ {name:'NCI (direct)',group:'Kabad TV',logo:'https://nci.ci/assets/images/logo_nci.png',id:'',n:0,url:'https://nci.cdn.easybroadcast.fr/NCI_ABR/ncipix/playlist.m3u8',alt:['https://nci.cdn.easybroadcast.fr/NCI_HEVC/index.m3u8']},
+ {name:'RMTV (ES)',group:'Kabad TV',logo:'',id:'',n:0,url:'https://rmtv.akamaized.net/hls/live/2043153/rmtv-es-web/master.m3u8'},
+ {name:'RMTV (EN)',group:'Kabad TV',logo:'',id:'',n:0,url:'https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/bitrate_3.m3u8'},
+ {name:'Oha.to (Streaming)',group:'Kabad TV',logo:'',id:'',n:0,url:'https://oha.to/',web:true},
+ {name:'OHA.TO',group:'Kabad TV',logo:'',id:'',n:0,url:'https://share.google/Yv9Xvp5OKdr3kn5fQ',web:true}];
 const fcfa=n=>Number(n||0).toLocaleString('fr-FR')+' F';
 let sess=jget('iptv.sess',null),selPlan=null,pls=jget('iptv.pls',[]);
-let txList=jget('iptv.tx',[]);
-const saveTx=()=>store.set('iptv.tx',JSON.stringify(txList.slice(0,50)));
-function addTx(item){
- txList.unshift({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),date:new Date().toISOString(),...item});
- saveTx();
-}
-function renderTx(items){
- const box=$('#txBox');if(!box)return;box.textContent='';
- const list=items&&items.length?items:txList;
- if(!list.length){box.append(el('p','note','Aucune transaction enregistrée pour le moment.'));return}
- list.forEach(t=>{
-  const row=el('div','txi');
-  const left=el('div','txi-l');
-  const dStr=t.date?new Date(t.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-  left.append(el('b',null,t.label||'Transaction'),el('span',null,(t.type==='commission'?'Commission / Retrait':'Abonnement')+(dStr?' · '+dStr:'')));
-  const right=el('div','txi-r');
-  right.append(el('b',null,typeof t.amount==='number'?fcfa(t.amount):(t.amount||'—')));
-  const st=t.status||'Validé';
-  const cls=t.type==='commission'?'txb com':/attente|cours/i.test(st)?'txb wait':'txb ok';
-  right.append(el('span',cls,st));
-  row.append(left,right);
-  box.append(row);
- });
-}
 (()=>{const r=new URLSearchParams(location.search).get('ref');if(r)store.set('iptv.ref',r.slice(0,40))})();
 const dev=(()=>{let d=store.get('iptv.dev');if(!d){d=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();store.set('iptv.dev',d)}return d})();
 async function api(b){const r=await fetch(CFG.api,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...b,dev})});return r.json()}
@@ -254,7 +226,7 @@ function buildGate(){
 }
 function lockApp(msg){
  try{v.pause();destroyHls()}catch(e){}
- $('#imp').classList.remove('open');$('#set').classList.remove('open');
+ $('#imp').classList.remove('open');$('#set').classList.remove('open');$('#hist').classList.remove('open');
  $('#gate').classList.add('open');$('#gErr').textContent=msg||'';buildGate();$('#gCode').focus();
 }
 function unlock(){$('#gate').classList.remove('open');$('#set').classList.remove('open');renderPls();usePl(store.get('iptv.pl')||'default')}
@@ -262,13 +234,7 @@ $('#gWa').onclick=e=>{
  const ps=$('#gPseudo').value.trim();
  if(!ps){e.preventDefault();$('#gErr').textContent='Entrez votre pseudo avant d’envoyer la capture.';$('#gPseudo').focus();return}
  const ref=store.get('iptv.ref');
- addTx({
-  type:'abonnement',
-  label:selPlan?'Abonnement '+selPlan.m+' mois ('+ps+')':'Abonnement TiviOne ('+ps+')',
-  amount:selPlan?selPlan.p:'À confirmer',
-  status:'En attente'
- });
- const m='Bonjour, j’ai payé mon abonnement TiviOne'+(selPlan?' : '+selPlan.m+' mois ('+selPlan.d+' jours, '+fcfa(selPlan.p)+')':' (formule à confirmer)')+'.\nPseudo : '+ps+(ref?'\nParrain : '+ref:'')+'\nVoici la capture du paiement.';
+ const m='Bonjour, j’ai payé mon abonnement Kabad TV'+(selPlan?' : '+selPlan.m+' mois ('+selPlan.d+' jours, '+fcfa(selPlan.p)+')':' (formule à confirmer)')+'.\nPseudo : '+ps+(ref?'\nParrain : '+ref:'')+'\nVoici la capture du paiement.';
  $('#gWa').href='https://wa.me/'+CFG.wa+'?text='+encodeURIComponent(m);
 };
 $('#gGo').onclick=async()=>{
@@ -276,11 +242,7 @@ $('#gGo').onclick=async()=>{
  try{
   const r=await api({a:'login',code:c});
   if(!r.ok){$('#gErr').textContent=r.err||'Code invalide.';return}
-  sess={code:c.toUpperCase(),pseudo:r.pseudo,refId:r.refId,exp:r.exp,playlist:r.playlist};saveSess();
-  if(!txList.some(x=>x.code===sess.code)){
-   addTx({type:'abonnement',code:sess.code,label:'Activation VIP ('+sess.code+')',amount:'Actif',status:'Validé'});
-  }
-  unlock();
+  sess={code:c.toUpperCase(),pseudo:r.pseudo,refId:r.refId,exp:r.exp,playlist:r.playlist};saveSess();unlock();
  }catch(e){$('#gErr').textContent='Connexion impossible. Vérifiez votre connexion internet.'}
 };
 async function boot(){
@@ -297,30 +259,34 @@ setInterval(()=>{if(sess&&sess.exp<Date.now()){sess=null;saveSess();lockApp('Vot
 /* Paramètres et parrainage */
 const refLink=()=>CFG.site+'?ref='+encodeURIComponent(sess.refId);
 $('#sBtn').onclick=async()=>{
- if(!sess)return;engTxt();pxTxt();$('#sCode').textContent=sess.code;$('#set').classList.add('open');
+ if(!sess)return;engTxt();pxTxt();if(!proxyOk)probeProxy(12000).then(pxTxt);$('#sCode').textContent=sess.code;$('#set').classList.add('open');
  $('#sRef').textContent=refLink();$('#sFil').textContent='…';$('#sGain').textContent='…';$('#sCopy').textContent='Copier mon lien';
  $('#sExp').textContent='Abonnement valable jusqu’au '+new Date(sess.exp).toLocaleDateString('fr-FR')+'.';
- renderTx();
- try{
-  const r=await api({a:'stats',code:sess.code});
-  if(r.ok){
-   $('#sFil').textContent=r.filleuls;$('#sGain').textContent=fcfa(r.gains);
-   if(Array.isArray(r.transactions)&&r.transactions.length)renderTx(r.transactions);
-  }
- }catch(e){}
- try{
-  const h=await api({a:'history',code:sess.code});
-  if(h.ok&&Array.isArray(h.transactions)&&h.transactions.length)renderTx(h.transactions);
- }catch(e){}
+ try{const r=await api({a:'stats',code:sess.code});if(r.ok){$('#sFil').textContent=r.filleuls;$('#sGain').textContent=fcfa(r.gains)}}catch(e){}
 };
 $('#sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(refLink());$('#sCopy').textContent='Lien copié ✓'}catch(e){prompt('Copiez ce lien :',refLink())}};
-$('#sRet').onclick=()=>{
- const gTxt=$('#sGain').textContent;
- addTx({type:'commission',label:'Demande de retrait commissions',amount:gTxt,status:'En attente'});
- renderTx();
- waLink('Bonjour, je demande le retrait de mes gains de parrainage.\nPseudo : '+sess.pseudo+'\nIdentifiant : '+sess.refId+'\nGains : '+gTxt);
-};
+$('#sRet').onclick=()=>waLink('Bonjour, je demande le retrait de mes gains de parrainage.\nPseudo : '+sess.pseudo+'\nIdentifiant : '+sess.refId+'\nGains : '+$('#sGain').textContent);
 $('#sClose').onclick=()=>$('#set').classList.remove('open');
+/* Historique des transactions */
+const dtf=t=>t?new Date(t).toLocaleDateString('fr-FR'):'—';
+const trLine=(a,b,amt,cls)=>{const r=el('div','tr'+(cls?' '+cls:'')),l=el('span');l.append(el('b',null,a),el('i',null,b));r.append(l,el('b',null,amt));return r};
+$('#hClose').onclick=()=>$('#hist').classList.remove('open');
+$('#sHist').onclick=async()=>{
+ $('#set').classList.remove('open');$('#hist').classList.add('open');
+ const b=$('#hBody');b.textContent='Chargement…';
+ try{
+  const r=await api({a:'history',code:sess.code});if(!r.ok)throw new Error('h');
+  b.textContent='';
+  const tot=(a)=>a.reduce((s,x)=>s+x.amount,0);
+  b.append(el('h3',null,'Abonnements ('+fcfa(tot(r.subs))+')'));
+  if(!r.subs.length)b.append(el('p','mu','Aucun paiement enregistré.'));
+  r.subs.forEach(x=>b.append(trLine('Abonnement '+x.days+' jours',dtf(x.d),fcfa(x.amount))));
+  const paid=r.coms.filter(x=>x.paid),wait=r.coms.filter(x=>!x.paid);
+  b.append(el('h3',null,'Commissions de parrainage (versées : '+fcfa(tot(paid))+' · à payer : '+fcfa(tot(wait))+')'));
+  if(!r.coms.length)b.append(el('p','mu','Aucune commission pour le moment.'));
+  r.coms.forEach(x=>b.append(trLine('Commission – '+x.from,x.paid?'Versée'+(x.paidAt?' le '+dtf(x.paidAt):''):'À payer · inscription du '+dtf(x.d),fcfa(x.amount),x.paid?'ok':'wait')));
+ }catch(e){b.textContent='Historique indisponible pour le moment. Réessayez.'}
+};
 const engL={auto:'Auto',native:'Natif (TV)',hlsjs:'hls.js'};
 function engTxt(){$('#sEng').textContent='Moteur de lecture : '+engL[eng]}
 $('#sEng').onclick=()=>{eng=eng==='auto'?'native':eng==='native'?'hlsjs':'auto';store.set('iptv.eng',eng);engTxt();if(cur>=0)play(cur,0)};
@@ -331,15 +297,15 @@ $('#sOut').onclick=()=>{sess=null;saveSess();channels=[];cur=-1;renderList();ren
 let proxyOk=false,pxMode=store.get('iptv.px')||'auto',dp=null,mp=null,tok=0;
 const DASH_JS='https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js',TS_JS='https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js';
 const proxyUrl=u=>location.origin+'/proxy?u='+encodeURIComponent(u)+'&k='+encodeURIComponent(sess?sess.code:'');
-async function probeProxy(){
- try{const r=await fetch('/health',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(4000):undefined});proxyOk=r.ok&&(await r.text()).trim()==='tivione-proxy-ok'}
+async function probeProxy(ms){
+ try{const r=await fetch('/health',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(ms||4000):undefined});proxyOk=r.ok&&(await r.text()).trim()==='tivione-proxy-ok'}
  catch(e){proxyOk=false}
 }
 const libs={};
 const loadLib=u=>libs[u]||(libs[u]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];ko(new Error('lib'))};document.head.append(s)}));
 const pxL={auto:'Auto (si besoin)',always:'Toujours',never:'Jamais'};
 function pxTxt(){$('#sPx').textContent='Relais (proxy) : '+(proxyOk?pxL[pxMode]:'indisponible')}
-$('#sPx').onclick=()=>{if(!proxyOk)return;pxMode=pxMode==='auto'?'always':pxMode==='always'?'never':'auto';store.set('iptv.px',pxMode);pxTxt();if(cur>=0)play(cur,0)};
+$('#sPx').onclick=()=>{if(!proxyOk){$('#sPx').textContent='Relais (proxy) : vérification…';probeProxy(12000).then(pxTxt);return}pxMode=pxMode==='auto'?'always':pxMode==='always'?'never':'auto';store.set('iptv.px',pxMode);pxTxt();if(cur>=0)play(cur,0)};
 const ytEmbed=u=>{const m=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u);return m?'https://www.youtube.com/embed/'+m[1]+'?autoplay=1':u};
 
 /* Chaînes ajoutées à la main */
@@ -508,11 +474,8 @@ function attempts(c){
   return ms.filter(m=>m==='hls'?hj:m==='nat'?(k==='file'||nat):true).map(m=>({s:px?proxyUrl(s):s,m,px}));
  };
  const origs=[c.url,...(c.alt||[])],pxOn=proxyOk&&sess&&pxMode!=='never';
- const isHttp=u=>/^http:\/\//i.test(u);
- const httpProx=pxOn?origs.filter(isHttp).flatMap(u=>per(u,true)):[];
- const direct=origs.filter(u=>!isHttp(u)||!pxOn).flatMap(u=>per(upg(u),false));
- const prox=pxOn?origs.flatMap(u=>per(u,true)):[];
- const all=pxOn&&pxMode==='always'?[...prox,...direct]:[...httpProx,...direct,...prox];
+ const direct=origs.flatMap(u=>per(upg(u),false)),prox=pxOn?origs.flatMap(u=>per(u,true)):[];
+ const all=pxOn&&pxMode==='always'?[...prox,...direct]:[...direct,...prox];
  return all.length?all:origs.map(s=>({s,m:'nat',px:false}));
 }
 function play(i,alt,auto){
@@ -668,6 +631,7 @@ addEventListener('keydown',e=>{
  const k=(e.key&&e.key!=='Unidentified')?e.key:(KC[e.keyCode]||'');
  if($('#gate').classList.contains('open'))return;
  if($('#set').classList.contains('open')){if(k==='Escape'||k==='GoBack')$('#sClose').click();return}
+ if($('#hist').classList.contains('open')){if(k==='Escape'||k==='GoBack')$('#hClose').click();return}
  if($('#imp').classList.contains('open')){if(k==='Escape'||k==='GoBack')closeImp();return}
  if(e.target.id==='ovQ'){if(k==='Escape'||k==='ArrowDown'||k==='Enter'){const f=document.querySelector('#ovList .ovr');if(f)f.focus();e.preventDefault()}return}
  if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
@@ -712,7 +676,7 @@ function loadList(text,wx){
  if(!out.length){$('#err').textContent='Aucune chaîne trouvée dans cette playlist.';return false}
  channels=out;cur=-1;$('#q').value='';epg=new Map();names=new Map();
  if(!['Favoris','Récents','Toutes'].includes(group)&&!channels.some(c=>c.group===group))group='Toutes';
- if(!store.get('iptv.g')&&channels.some(c=>c.group==='TiviOne'))group='TiviOne';
+ if(!store.get('iptv.g')&&channels.some(c=>c.group==='Kabad TV'))group='Kabad TV';
  renderGroups();renderList();renderInfo();$('#imp').classList.remove('open');
  const last=store.get('iptv.last'),f=channels.find(c=>c.url===last)||channels[0];play(f.i);
  const eu=store.get('iptv.epg')||tvg;if(eu)getEpg(eu);
